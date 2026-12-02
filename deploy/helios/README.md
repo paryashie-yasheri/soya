@@ -54,3 +54,29 @@ ssh helios 'fetch -qo - http://127.0.0.1:18761/eureka/apps/CONFIG-SERVICE'
 ```
 
 Первый запрос показывает свойства из `~/soa/config-service/config-repo/music-bands-service.yml`, второй — зарегистрированный в Eureka адрес Config Server.
+
+## Bands
+
+`bands` находит `config-service` через Eureka. В `bands/helios/service.conf` выбран профиль `helios`. Config Server объединяет общий файл `music-bands-service.yml` и настройки Helios из `music-bands-service-helios.yml`. В них задаются порт Jetty, HTTPS, Jackson, PostgreSQL и параметры регистрации экземпляра. Для доступа к БД на Helios JDBC использует файл `~/.pgpass` пользователя. Для отдельного адреса Eureka при запуске можно задать `EUREKA_URL`.
+
+Из корня проекта собери JAR с JDK 17 и загрузи настройки и сервис:
+
+```sh
+./gradlew --configure-on-demand :bands:bootJar &&
+ssh helios 'umask 077; mkdir -p ~/soa/bands ~/soa/config-service/config-repo' &&
+scp config-service/config-repo/music-bands-service*.yml helios:soa/config-service/config-repo/ &&
+scp bands/helios/service.conf helios:soa/bands/ &&
+scp bands/build/libs/bands.jar helios:soa/bands/bands.jar.new &&
+ssh helios 'cd ~/soa/bands && mv bands.jar.new bands.jar && ~/soa/svc bands restart'
+```
+
+Для обычного запуска сначала подними Eureka и Config Server. Дождись появления `CONFIG-SERVICE` в реестре, затем выполни `ssh helios '~/soa/svc bands start'`. Изменения центрального YAML применяются при следующем запуске `bands`.
+
+Публичный сертификат из keystore приложения позволяет проверить HTTPS на Helios:
+
+```sh
+keytool -exportcert -rfc -alias bands -keystore bands/src/main/resources/ssl/bands-keystore.p12 |
+  ssh helios 'cat > ~/soa/bands/bands.crt'
+ssh helios 'fetch -qo - http://127.0.0.1:18761/eureka/apps/MUSIC-BANDS-SERVICE'
+ssh helios 'curl -fsS --cacert ~/soa/bands/bands.crt "https://127.0.0.1:18443/music-bands?size=1"'
+```
