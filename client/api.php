@@ -32,8 +32,8 @@ if (!in_array($method, ['GET', 'POST', 'PUT', 'DELETE'], true)) {
 }
 
 $hosts = [
-    'bands' => ['base' => 'https://127.0.0.1:17272', 'cert' => __DIR__ . '/bands-ca.crt'],
-    'grammy' => ['base' => 'https://127.0.0.1:35081/api', 'cert' => __DIR__ . '/grammy-ca.crt'],
+    'bands' => ['base' => 'https://127.0.0.1:18080', 'cert' => __DIR__ . '/gateway.crt'],
+    'grammy' => ['base' => 'https://127.0.0.1:35081/api', 'cert' => __DIR__ . '/bands-ca.crt'],
 ];
 if (!isset($hosts[$service])) {
     respond(400, ['code' => 'INVALID_SERVICE', 'message' => 'Unknown service']);

@@ -18,7 +18,7 @@ spring:
       ddl-auto: update
 
 music-bands:
-  base-url: ${MUSIC_BANDS_BASE_URL:https://localhost:8443}
+  base-url: ${MUSIC_BANDS_BASE_URL:https://localhost:18080}
   connect-timeout-seconds: ${MUSIC_BANDS_CONNECT_TIMEOUT_SECONDS:5}
   read-timeout-seconds: ${MUSIC_BANDS_READ_TIMEOUT_SECONDS:10}
 
