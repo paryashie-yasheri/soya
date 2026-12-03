@@ -19,10 +19,15 @@ eureka:
 
 zuul:
   ignored-services: '*'
+  ssl-hostname-validation-enabled: true
   routes:
     bands:
       path: /music-bands/**
       serviceId: music-bands-service
+      stripPrefix: false
+    grammy:
+      path: /grammy/**
+      url: "${GRAMMY_HAPROXY_URL:https://localhost:35081/api}"
       stripPrefix: false
 
 music-bands-service:
