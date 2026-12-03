@@ -1,0 +1,88 @@
+#!/bin/sh
+set -eu
+umask 077
+
+usage() {
+    echo "Usage: $0 ps" >&2
+    echo "Usage: $0 SERVICE {start|stop|restart|status|logs}" >&2
+    exit 2
+}
+
+running_pid() {
+    [ -s "$pidfile" ] && pgrep -L -F "$pidfile" -x java 2>/dev/null
+}
+
+cd "$(dirname "$0")"
+if [ "$#" -eq 1 ] && [ "$1" = ps ]; then
+    printf '%-20s %s\n' SERVICE PID
+    for config in */service.conf; do
+        [ -f "$config" ] || continue
+        service=${config%/*}
+        (
+            cd "./$service"
+            . ./service.conf
+            if pid=$(running_pid); then
+                printf '%-20s %s\n' "$service" "$pid"
+            fi
+        )
+    done
+    exit 0
+fi
+
+[ "$#" -eq 2 ] || usage
+service=$1
+case "$service" in ''|.*|*[!a-zA-Z0-9_-]*) usage ;; esac
+cd "./$service"
+. ./service.conf
+
+start() {
+    if pid=$(running_pid); then
+        echo "$service is already running (PID $pid)"
+        return
+    fi
+    [ -r "$jar" ] || { echo "Missing $PWD/$jar" >&2; return 1; }
+    [ -x "$java_bin" ] || { echo "Missing $java_bin" >&2; return 1; }
+    daemon -f -p "$pidfile" -o "$logfile" "$java_bin" -jar "$jar"
+    for delay in 1 2 3 4 5; do
+        if pid=$(running_pid); then
+            echo "$service started (PID $pid), log: $PWD/$logfile"
+            return
+        fi
+        sleep 1
+    done
+    echo "$service failed to start, see $PWD/$logfile" >&2
+    return 1
+}
+
+stop() {
+    if ! pid=$(running_pid); then
+        echo "$service is stopped"
+        return
+    fi
+    pkill -TERM -L -F "$pidfile" -x java
+    elapsed=0
+    while [ "$(running_pid || true)" = "$pid" ]; do
+        if [ "$elapsed" -ge 30 ]; then
+            echo "$service is still stopping (PID $pid)" >&2
+            return 1
+        fi
+        sleep 1
+        elapsed=$((elapsed + 1))
+    done
+    echo "$service stopped"
+}
+
+case "$2" in
+    start) start ;;
+    stop) stop ;;
+    restart) stop && start ;;
+    status)
+        if pid=$(running_pid); then
+            echo "$service is running (PID $pid)"
+        else
+            echo "$service is stopped"
+            exit 1
+        fi ;;
+    logs) tail -n 60 -f "$logfile" ;;
+    *) usage ;;
+esac

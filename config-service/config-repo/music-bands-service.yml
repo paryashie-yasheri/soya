@@ -1,0 +1,29 @@
+server:
+  port: 8443
+  servlet:
+    context-path: /
+  ssl:
+    key-store: classpath:ssl/bands-keystore.p12
+    key-store-password: "${BANDS_KEYSTORE_PASSWORD:changeit}"
+    key-password: "${BANDS_KEY_PASSWORD:${BANDS_KEYSTORE_PASSWORD:changeit}}"
+    key-store-type: PKCS12
+    key-alias: bands
+
+spring:
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+    deserialization:
+      fail-on-unknown-properties: true
+
+eureka:
+  instance:
+    hostname: localhost
+    instance-id: "${spring.application.name}:${server.port}"
+    secure-port-enabled: true
+    non-secure-port-enabled: false
+    secure-port: "${server.port}"
+
+logging:
+  level:
+    itmo.soa.bands: INFO
