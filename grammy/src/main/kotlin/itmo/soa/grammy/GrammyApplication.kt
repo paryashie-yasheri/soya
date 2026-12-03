@@ -1,14 +1,11 @@
 package itmo.soa.grammy
 
-import itmo.soa.grammy.api.ApiExceptionMapper
-import itmo.soa.grammy.api.CorsFilter
-import itmo.soa.grammy.api.GrammyResource
-import jakarta.ws.rs.core.Application
+import org.springframework.boot.autoconfigure.SpringBootApplication
+import org.springframework.boot.runApplication
 
-class GrammyApplication : Application() {
-    override fun getSingletons(): Set<Any> {
-        return setOf(ApiExceptionMapper(), CorsFilter())
-    }
+@SpringBootApplication
+class GrammyApplication
 
-    override fun getClasses(): Set<Class<*>> = setOf(GrammyResource::class.java)
+fun main(args: Array<String>) {
+    runApplication<GrammyApplication>(*args)
 }

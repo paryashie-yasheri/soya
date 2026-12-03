@@ -1,23 +1,21 @@
 plugins {
     alias(libs.plugins.kotlin.jvm)
-    id("war")
+    alias(libs.plugins.kotlin.spring)
+    alias(libs.plugins.spring.boot)
+    alias(libs.plugins.dependency.management)
 }
 
 dependencies {
-    compileOnly(libs.jakarta.ws.rs.api)
-    compileOnly(libs.jakarta.servlet.api)
-    compileOnly(libs.jakarta.cdi.api)
-    compileOnly(libs.jakarta.persistence.api)
-    compileOnly("jakarta.transaction:jakarta.transaction-api:2.0.1")
-    compileOnly("org.eclipse.microprofile.config:microprofile-config-api:3.0.3")
+    implementation(platform("org.springframework.boot:spring-boot-dependencies:3.3.1"))
+    implementation(libs.spring.boot.starter.web) {
+        exclude(group = "org.springframework.boot", module = "spring-boot-starter-tomcat")
+    }
+    implementation(libs.spring.boot.starter.jetty)
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+    implementation(kotlin("reflect"))
+    runtimeOnly("org.postgresql:postgresql")
 
-    implementation(libs.jackson.databind)
-    implementation(libs.jackson.annotations)
-    implementation(libs.jackson.core)
-    runtimeOnly(libs.jersey.media.json.jackson)
-
-    testImplementation(libs.junit.jupiter)
-    testImplementation(libs.assertj.core)
+    testImplementation(libs.spring.boot.starter.test)
 }
 
 java {
@@ -28,4 +26,8 @@ java {
 
 tasks.withType<Test> {
     useJUnitPlatform()
+}
+
+tasks.named<org.springframework.boot.gradle.tasks.bundling.BootJar>("bootJar") {
+    launchScript()
 }

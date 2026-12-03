@@ -8,15 +8,17 @@ import java.security.KeyStore
 import java.time.Duration
 import javax.net.ssl.SSLContext
 import javax.net.ssl.TrustManagerFactory
-import org.eclipse.microprofile.config.ConfigProvider
-import jakarta.enterprise.context.ApplicationScoped
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.stereotype.Component
 
-@ApplicationScoped
-class MusicBandsClient {
-    private val config = ConfigProvider.getConfig()
-    private val baseUrl = value("music-bands.base-url")
-    private val connectTimeoutSeconds = value("music-bands.connect-timeout-seconds").toLong()
-    private val readTimeoutSeconds = value("music-bands.read-timeout-seconds").toLong()
+@Component
+class MusicBandsClient(
+    @Value("\${music-bands.base-url}") private val baseUrl: String,
+    @Value("\${music-bands.connect-timeout-seconds}") connectTimeoutSeconds: Long,
+    @Value("\${music-bands.read-timeout-seconds}") private val readTimeoutSeconds: Long,
+    @Value("\${grammy.ssl.trust-store}") private val trustStorePath: String,
+    @Value("\${grammy.ssl.trust-store-password}") private val trustStorePassword: String,
+) {
     private val client: HttpClient = HttpClient.newBuilder()
         .sslContext(trustStoreContext())
         .connectTimeout(Duration.ofSeconds(connectTimeoutSeconds))
@@ -49,17 +51,13 @@ class MusicBandsClient {
 
     private fun trustStoreContext(): SSLContext {
         val store = KeyStore.getInstance("PKCS12")
-        val trustStore = value("grammy.ssl.trust-store")
-        requireNotNull(javaClass.classLoader.getResourceAsStream(trustStore)).use {
-            store.load(it, value("grammy.ssl.trust-store-password").toCharArray())
+        requireNotNull(javaClass.classLoader.getResourceAsStream(trustStorePath)).use {
+            store.load(it, trustStorePassword.toCharArray())
         }
         val factory = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm())
         factory.init(store)
         return SSLContext.getInstance("TLS").also { it.init(null, factory.trustManagers, null) }
     }
-
-    private fun value(name: String): String = config.getOptionalValue(name, String::class.java)
-        .orElseThrow { IllegalStateException("Required configuration property $name is missing") }
 }
 
 class ApiException(val status: Int, val code: String, override val message: String, cause: Throwable? = null) : RuntimeException(message, cause)

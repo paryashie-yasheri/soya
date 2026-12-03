@@ -1,34 +1,42 @@
 package itmo.soa.grammy.api
 
 import itmo.soa.grammy.model.MusicGenre
+import itmo.soa.grammy.model.NominationResponse
+import itmo.soa.grammy.model.SingleAddedResponse
 import itmo.soa.grammy.service.ApiException
 import itmo.soa.grammy.service.GrammyService
-import jakarta.ws.rs.*
-import jakarta.ws.rs.core.MediaType
-import jakarta.ws.rs.core.Response
-import jakarta.enterprise.context.RequestScoped
-import jakarta.inject.Inject
+import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.PostMapping
+import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
+import org.springframework.web.bind.annotation.RestController
 
-@RequestScoped
-@Path("/grammy/bands")
-@Produces(MediaType.APPLICATION_JSON)
-class GrammyResource @Inject constructor(private val service: GrammyService) {
-    @POST
-    @Path("/{band-id}/singles/add")
-    fun addSingle(@PathParam("band-id") bandIdValue: String, @QueryParam("single-name") singleName: String?): Response {
+@RestController
+@RequestMapping(path = ["/grammy/bands"], produces = [MediaType.APPLICATION_JSON_VALUE])
+class GrammyResource(private val service: GrammyService) {
+    @PostMapping("/{band-id}/singles/add")
+    fun addSingle(
+        @PathVariable("band-id") bandIdValue: String,
+        @RequestParam(name = "single-name", required = false) singleName: String?,
+    ): ResponseEntity<SingleAddedResponse> {
         val bandId = parseBandId(bandIdValue)
         if (singleName.isNullOrBlank()) invalid("Query parameter single-name must not be blank")
-        return Response.status(Response.Status.CREATED).entity(service.addSingle(bandId, singleName.trim())).build()
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.addSingle(bandId, singleName.trim()))
     }
 
-    @POST
-    @Path("/{band-id}/nominate/{genre}")
-    fun nominate(@PathParam("band-id") bandIdValue: String, @PathParam("genre") genreValue: String): Response {
+    @PostMapping("/{band-id}/nominate/{genre}")
+    fun nominate(
+        @PathVariable("band-id") bandIdValue: String,
+        @PathVariable("genre") genreValue: String,
+    ): ResponseEntity<NominationResponse> {
         val bandId = parseBandId(bandIdValue)
         val genre = try { MusicGenre.valueOf(genreValue) } catch (_: IllegalArgumentException) {
             invalid("Path parameter genre is invalid")
         }
-        return Response.status(Response.Status.CREATED).entity(service.nominate(bandId, genre)).build()
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.nominate(bandId, genre))
     }
 
     private fun parseBandId(value: String): Long = value.toLongOrNull()?.takeIf { it > 0 }
