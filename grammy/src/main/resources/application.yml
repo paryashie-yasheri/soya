@@ -1,0 +1,28 @@
+server:
+  port: ${SERVER_PORT:35082}
+  servlet:
+    context-path: /api
+
+spring:
+  application:
+    name: grammy-service
+  mvc:
+    throw-exception-if-no-handler-found: true
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/grammy}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: update
+
+music-bands:
+  base-url: ${MUSIC_BANDS_BASE_URL:https://localhost:8443}
+  connect-timeout-seconds: ${MUSIC_BANDS_CONNECT_TIMEOUT_SECONDS:5}
+  read-timeout-seconds: ${MUSIC_BANDS_READ_TIMEOUT_SECONDS:10}
+
+grammy:
+  ssl:
+    trust-store: ${GRAMMY_SSL_TRUST_STORE:ssl/grammy-truststore.p12}
+    trust-store-password: ${GRAMMY_SSL_TRUST_STORE_PASSWORD:changeit}

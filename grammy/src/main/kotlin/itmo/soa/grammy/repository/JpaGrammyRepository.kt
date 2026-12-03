@@ -2,13 +2,13 @@ package itmo.soa.grammy.repository
 
 import itmo.soa.grammy.model.NominationEntity
 import itmo.soa.grammy.model.SingleEntity
-import jakarta.enterprise.context.ApplicationScoped
 import jakarta.persistence.EntityManager
 import jakarta.persistence.PersistenceContext
+import org.springframework.stereotype.Repository
 
-@ApplicationScoped
+@Repository
 class JpaGrammyRepository : GrammyRepository {
-    @PersistenceContext(unitName = "grammyPU")
+    @PersistenceContext
     private lateinit var entityManager: EntityManager
 
     override fun saveSingle(single: SingleEntity) {
