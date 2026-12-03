@@ -1,0 +1,8 @@
+server:
+  address: 127.0.0.1
+  port: 18443
+
+spring:
+  datasource:
+    url: jdbc:postgresql://pg:5432/studs
+    username: "${user.name}"
