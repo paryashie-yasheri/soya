@@ -1,0 +1,42 @@
+spring:
+  application:
+    name: gateway
+
+server:
+  address: 127.0.0.1
+  port: 18080
+  ssl:
+    key-store: file:./gateway.p12
+    key-store-type: PKCS12
+    key-store-password: "${GATEWAY_KEYSTORE_PASSWORD}"
+
+eureka:
+  client:
+    register-with-eureka: false
+    fetch-registry: true
+    service-url:
+      defaultZone: "${EUREKA_URL:http://127.0.0.1:18761/eureka/}"
+
+zuul:
+  ignored-services: '*'
+  routes:
+    bands:
+      path: /music-bands/**
+      serviceId: music-bands-service
+      stripPrefix: false
+
+music-bands-service:
+  ribbon:
+    IsSecure: true
+    ConnectTimeout: 2000
+    ReadTimeout: 6000
+    MaxAutoRetries: 0
+    MaxAutoRetriesNextServer: 0
+
+hystrix:
+  command:
+    music-bands-service:
+      execution:
+        isolation:
+          thread:
+            timeoutInMilliseconds: 10000
